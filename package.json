@@ -1,0 +1,23 @@
+{
+  "name": "opencode-plugin-view-image",
+  "version": "1.0.0",
+  "description": "opencode vision plugin to bypass native resizers and view local images via base64 attachment",
+  "type": "module",
+  "main": "index.js",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "vision",
+    "image",
+    "mcp",
+    "ocr",
+    "multimodal",
+    "local"
+  ],
+  "author": "cybe
+free <cybe42@users.noreply.github.com>",
+  "dependencies": {
+    "@opencode-ai/plugin": "latest",
+    "zod": "^3.22.4"
+  }
+}
