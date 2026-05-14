@@ -1,6 +1,6 @@
 # opencode-plugin-view-image
 
-an opencode cli plugin that enables vision models to read local images reliably by injecting them as native file attachments. this bypasses the default file resizer which can fail on small or unusual images.
+an opencode cli plugin that enables vision models to read local images reliably by injecting them as native file attachments.
 
 ## installation
 
