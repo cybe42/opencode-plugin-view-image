@@ -6,19 +6,50 @@ export const ViewImagePlugin = async () => {
   return {
     tool: {
       "view_image": tool({
-        description: "View an image file by injecting it into the context window as a base64 encoded string. Use this to see images if the default read tool fails.",
+        description: "Reads a local image file and displays it in the chat. Use this tool when you need to look at an image, analyze a screenshot, or inspect visual assets.",
         args: {
           filePath: tool.schema.string().describe("The absolute path to the image file to view")
         },
         async execute(params) {
           try {
             const data = await fs.readFile(params.filePath);
-            const base64 = data.toString('base64');
+            
+            if (data.length === 0) {
+              return { output: `Error: The image file at ${params.filePath} is empty (0 bytes).` };
+            }
+
+            if (data.length < 4) {
+              return { output: `Error: The file at ${params.filePath} is too small to be a valid image.` };
+            }
+
+            // Validate magic bytes to prevent API errors on corrupted/text files
+            const header = data.toString('hex', 0, 4).toUpperCase();
+            let isValid = false;
             let mimeType = "image/png";
-            const ext = path.extname(params.filePath).toLowerCase();
-            if (ext === ".jpg" || ext === ".jpeg") mimeType = "image/jpeg";
-            else if (ext === ".webp") mimeType = "image/webp";
-            else if (ext === ".gif") mimeType = "image/gif";
+
+            if (header.startsWith('89504E47')) {
+              isValid = true;
+              mimeType = "image/png";
+            } else if (header.startsWith('FFD8FF')) {
+              isValid = true;
+              mimeType = "image/jpeg";
+            } else if (header.startsWith('47494638')) {
+              isValid = true;
+              mimeType = "image/gif";
+            } else if (header.startsWith('52494646')) {
+              const webpHeader = data.toString('hex', 8, 12).toUpperCase();
+              if (webpHeader === '57454250') {
+                isValid = true;
+                mimeType = "image/webp";
+              }
+            }
+
+            if (!isValid) {
+              return { output: `Error: The file at ${params.filePath} does not appear to be a valid image (invalid file signature). Passing invalid images will cause the API to reject the request.` };
+            }
+
+            const base64 = data.toString('base64');
+            
             return {
               output: `Attached image from ${params.filePath}`,
               attachments: [

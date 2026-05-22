@@ -1,7 +1,7 @@
 {
   "name": "opencode-plugin-view-image",
   "version": "1.0.0",
-  "description": "opencode vision plugin to bypass native resizers and view local images via base64 attachment",
+  "description": "OpenCode plugin that allows the AI to view and analyze local image files.",
   "type": "module",
   "main": "index.js",
   "keywords": [
